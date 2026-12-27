@@ -1,0 +1,13 @@
+const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
+const URL = process.env.URL || 'http://127.0.0.1:8841/';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
+p.on('pageerror', (e) => console.log('pageerror', e.message));
+p.on('console', (m) => { if (m.type() === 'error') console.log('console', m.text()); });
+await p.goto(URL);
+await p.waitForFunction(() => window.__shelves?.ready, null, { timeout: 30000 });
+await p.screenshot({ path: 'shots/smoke-title.png' });
+await p.click('[data-title=new]');
+await p.waitForTimeout(500);
+await p.screenshot({ path: 'shots/smoke-game.png' });
+await b.close();

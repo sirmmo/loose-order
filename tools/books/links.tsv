@@ -1,0 +1,7 @@
+# Links between Project Gutenberg ebooks and Wikidata items that neither Wikidata (P2034) nor the
+# title-and-author match (match.mjs) makes, checked by hand against Wikidata's labels and authors.
+# The dataset marks them wikidata_match "manual".
+# ebook	wikidata	what
+1012	Q40185	La Divina Commedia di Dante (Dante Alighieri), Italian
+8800	Q40185	The Divine Comedy (Dante Alighieri), Longfellow's English translation
+52484	Q8065468	Le avventure di Pinocchio (Carlo Collodi), Italian

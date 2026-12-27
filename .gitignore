@@ -1,0 +1,5 @@
+tools/books/cache/
+node_modules/
+_site/
+test-results/
+shots/

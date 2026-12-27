@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cozy Shelves</title>
+<meta name="description" content="A cozy game of putting real old books in order. Boxes of public-domain books arrive; arrange them however you like, and the shop notices what you made.">
+<meta name="theme-color" content="#f4ead8">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="shared-defs"></defs></svg>
+<p id="loading" class="loading">…</p>
+
+<main id="title" class="title-screen" hidden>
+  <div class="title-card">
+    <div class="title-shelf" aria-hidden="true"><span style="--c:#2f4a6e;--h:78px"></span><span style="--c:#7a2f2a;--h:92px"></span><span style="--c:#4f7a3a;--h:70px"></span><span style="--c:#c49a45;--h:86px"></span><span style="--c:#5b3d6b;--h:74px"></span><span style="--c:#b5653c;--h:88px"></span></div>
+    <h1 data-t="app.title">Cozy Shelves</h1>
+    <p class="tagline" data-t="app.tag"></p>
+    <section class="how-to">
+      <h2 data-t="title.how"></h2>
+      <ol><li data-t="title.how1"></li><li data-t="title.how2"></li><li data-t="title.how3"></li></ol>
+    </section>
+    <div id="title-actions" class="title-actions"></div>
+    <p class="small" data-t="about.text"></p>
+  </div>
+</main>
+
+<div id="game" class="game" hidden>
+  <header class="bar">
+    <button id="btn-home" class="icon-btn" data-t-label="bar.home" aria-label="Shop door"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 21V10l8-6 8 6v11h-5v-6h-6v6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+    <span class="brand" data-t="app.title">Cozy Shelves</span>
+    <span id="day" class="day"></span>
+    <span id="score-wrap" class="harmony"><span class="hl" data-t="bar.harmony">Harmony</span> <b id="score">0</b></span>
+    <span class="bar-buttons">
+      <button id="btn-notebook" class="btn small notebook-btn" data-t="bar.notebook">Notebook</button>
+      <button id="btn-photo" class="btn small" data-t="bar.photo">Photo</button>
+      <button id="btn-settings" class="icon-btn" data-t-label="bar.settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </span>
+  </header>
+  <div class="room">
+    <p id="guide" class="guide" role="status" aria-live="polite"></p>
+    <section id="bookcase" class="bookcase" aria-label="Bookcase"></section>
+    <aside class="side">
+      <section id="visitor" class="visitor" hidden></section>
+      <section id="tray" class="tray"></section>
+      <section id="box" class="box"></section>
+      <section id="notebook" class="notebook panel"></section>
+    </aside>
+  </div>
+</div>
+
+<div id="card" class="card" hidden role="dialog" aria-label="Book"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<dialog id="dlg-day" class="dlg"></dialog>
+<dialog id="dlg-settings" class="dlg"></dialog>
+<dialog id="dlg-notebook" class="dlg"></dialog>
+<dialog id="dlg-load" class="dlg"></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

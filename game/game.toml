@@ -1,0 +1,540 @@
+# The bookshop corner, as an OpenCurator game in the shelf mode (vendor/opencurator/src/shelf.js):
+# boxes of real public-domain books arrive a day at a time, and the player puts them on the shelves
+# in whatever order and groups they like. The arrangement scorer recognises what they made: runs of
+# an author, a kind, a language, a century, a country, a series, a colour; years, titles, authors or
+# heights in order; colours fading one into the next; mirrors and stripes. Every number is in
+# params.toml. Texts are English and Italian.
+[game]
+id = "cozy-shelves"
+mode = "shelf"
+name = { en = "Cozy Shelves", it = "Scaffali" }
+version = "0.1"
+
+[works]
+file = "../data/books.json"
+
+# --- the tags a book carries (values and labels from data/books.json's vocabulary) --------------
+[[facet]]
+id = "author"
+label = { en = "Author", it = "Autore" }
+multi = true
+
+[[facet]]
+id = "genre"
+label = { en = "Kind", it = "Genere" }
+multi = true
+
+[[facet]]
+id = "form"
+label = { en = "Form", it = "Forma" }
+
+[[facet]]
+id = "lang"
+label = { en = "Language", it = "Lingua" }
+
+[[facet]]
+id = "century"
+label = { en = "Century", it = "Secolo" }
+
+[[facet]]
+id = "country"
+label = { en = "Country", it = "Paese" }
+
+[[facet]]
+id = "series"
+label = { en = "Series", it = "Serie" }
+multi = true
+
+[[facet]]
+id = "colour"
+label = { en = "Colour", it = "Colore" }
+
+# --- the keys that go in order ------------------------------------------------------------------
+[[key]]
+id = "year"
+label = { en = "Year", it = "Anno" }
+
+[[key]]
+id = "title"
+label = { en = "Title", it = "Titolo" }
+kind = "text"
+
+[[key]]
+id = "surname"
+label = { en = "Author's surname", it = "Cognome dell'autore" }
+kind = "text"
+
+[[key]]
+id = "height"
+label = { en = "Height", it = "Altezza" }
+
+[[key]]
+id = "width"
+label = { en = "Thickness", it = "Spessore" }
+
+# --- the bookcase, the boxes --------------------------------------------------------------------
+[shelf]
+rows = $shelves
+start = 1
+width = $shelf_width
+size = "width"
+unlock = $unlock
+colour = "spine"
+
+[box]
+size = $box_size
+first = $first_box
+clusters = $clusters
+cluster = ["author", "series", "genre", "colour"]
+cluster_size = [2, 4]
+limit = $box_limit
+
+# --- decorations: separators, and the cozy rewards ---------------------------------------------
+[[decoration]]
+id = "bookend"
+name = { en = "A bookend", it = "Un fermalibri" }
+width = 12
+start = 2
+
+[[decoration]]
+id = "space"
+name = { en = "A little space", it = "Un po' di spazio" }
+width = 10
+start = 4
+
+[[decoration]]
+id = "plant"
+name = { en = "A potted fern", it = "Una felce in vaso" }
+width = 26
+
+[[decoration]]
+id = "candle"
+name = { en = "A candle", it = "Una candela" }
+width = 16
+
+[[decoration]]
+id = "teacup"
+name = { en = "A cup of tea", it = "Una tazza di tè" }
+width = 24
+
+[[decoration]]
+id = "globe"
+name = { en = "A small globe", it = "Un piccolo mappamondo" }
+width = 28
+
+[[decoration]]
+id = "hourglass"
+name = { en = "An hourglass", it = "Una clessidra" }
+width = 16
+
+[[decoration]]
+id = "owl"
+name = { en = "A wooden owl", it = "Una civetta di legno" }
+width = 20
+
+[[decoration]]
+id = "ship"
+name = { en = "A ship in a bottle", it = "Una nave in bottiglia" }
+width = 30
+
+[[decoration]]
+id = "magnifier"
+name = { en = "A magnifying glass", it = "Una lente d'ingrandimento" }
+width = 18
+
+[[decoration]]
+id = "apple"
+name = { en = "A red apple", it = "Una mela rossa" }
+width = 18
+
+[[decoration]]
+id = "compass"
+name = { en = "A brass compass", it = "Una bussola d'ottone" }
+width = 20
+
+[[decoration]]
+id = "moka"
+name = { en = "A moka pot", it = "Una moka" }
+width = 20
+
+[[decoration]]
+id = "mask"
+name = { en = "A theatre mask", it = "Una maschera di teatro" }
+width = 20
+
+[[decoration]]
+id = "cat"
+name = { en = "A sleeping cat", it = "Un gatto che dorme" }
+width = 36
+
+[[decoration]]
+id = "rose"
+name = { en = "A rose in a vase", it = "Una rosa nel vaso" }
+width = 16
+
+[[decoration]]
+id = "lantern"
+name = { en = "A little lantern", it = "Una lanterna" }
+width = 20
+
+# Gifts for the harmony on the shelves, once each: it can go down again, the gift stays.
+[[reward]]
+at = $reward_1
+give = "plant"
+[[reward]]
+at = $reward_2
+give = "candle"
+[[reward]]
+at = $reward_3
+give = "teacup"
+[[reward]]
+at = $reward_4
+give = "bookend"
+n = 2
+[[reward]]
+at = $reward_5
+give = "globe"
+[[reward]]
+at = $reward_6
+give = "owl"
+[[reward]]
+at = $reward_7
+give = "hourglass"
+
+# --- visitors: now and then someone comes in with a wish, and leaves a little gift --------------
+[visitors]
+first = $visitor_first
+every = $visitor_every
+
+[[visitor]]
+id = "captain"
+name = { en = "A retired captain", it = "Un capitano in pensione" }
+text = { en = "Have you got something about the sea? Three side by side, so I can choose.", it = "Ha qualcosa sul mare? Tre uno accanto all'altro, così scelgo." }
+thanks = { en = "Smells of salt already. Here, for your shelf.", it = "Sa già di sale. Tenga, per il suo scaffale." }
+facet = "genre"
+value = "sea"
+n = 3
+gift = "ship"
+
+[[visitor]]
+id = "inspector"
+name = { en = "The inspector from upstairs", it = "L'ispettore del piano di sopra" }
+text = { en = "A mystery or three for the weekend, all together on a shelf?", it = "Due o tre gialli per il fine settimana, tutti insieme su un ripiano?" }
+thanks = { en = "Elementary. Keep this, I have another.", it = "Elementare. Tenga questa, ne ho un'altra." }
+facet = "genre"
+value = "mystery"
+n = 3
+gift = "magnifier"
+
+[[visitor]]
+id = "night-reader"
+name = { en = "A girl with a lantern", it = "Una ragazza con la lanterna" }
+text = { en = "Ghost stories, please. Three of them, next to each other.", it = "Storie di fantasmi, per favore. Tre, una accanto all'altra." }
+thanks = { en = "Perfect for tonight. You keep the lantern.", it = "Perfette per stanotte. La lanterna la tenga lei." }
+facet = "genre"
+value = "gothic"
+n = 3
+gift = "lantern"
+
+[[visitor]]
+id = "grandmother"
+name = { en = "A grandmother", it = "Una nonna" }
+text = { en = "Fairy tales for my grandchildren: three together, if you can.", it = "Fiabe per i miei nipoti: tre insieme, se può." }
+thanks = { en = "They'll love them. Have a cup of tea with me.", it = "Gli piaceranno tanto. Prenda una tazza di tè con me." }
+facet = "genre"
+value = "fantasy"
+n = 3
+gift = "teacup"
+
+[[visitor]]
+id = "teacher"
+name = { en = "A schoolteacher", it = "Una maestra" }
+text = { en = "Three books of poems side by side, for my class?", it = "Tre libri di poesie uno accanto all'altro, per la mia classe?" }
+thanks = { en = "An apple for the bookseller.", it = "Una mela per la libraia." }
+facet = "form"
+value = "poetry"
+n = 3
+gift = "apple"
+
+[[visitor]]
+id = "traveller"
+name = { en = "A traveller", it = "Un viaggiatore" }
+text = { en = "Before my next journey: three travel books together.", it = "Prima del prossimo viaggio: tre libri di viaggi insieme." }
+thanks = { en = "It always points home. Take it.", it = "Indica sempre casa. La prenda." }
+facet = "genre"
+value = "travel"
+n = 3
+gift = "compass"
+
+[[visitor]]
+id = "nonna"
+name = { en = "A signora from Bologna", it = "Una signora di Bologna" }
+text = { en = "Something in Italian? Two side by side will do.", it = "Qualcosa in italiano? Due uno accanto all'altro mi bastano." }
+thanks = { en = "Brava! A moka, for your afternoons.", it = "Brava! Una moka, per i pomeriggi." }
+facet = "lang"
+value = "it"
+n = 2
+gift = "moka"
+
+[[visitor]]
+id = "actor"
+name = { en = "An actor between shows", it = "Un attore tra uno spettacolo e l'altro" }
+text = { en = "Plays! Three plays together, I must rehearse.", it = "Teatro! Tre opere teatrali insieme, devo provare." }
+thanks = { en = "Bravo. A souvenir from the dressing room.", it = "Bravo. Un ricordo dal camerino." }
+facet = "form"
+value = "drama"
+n = 3
+gift = "mask"
+
+[[visitor]]
+id = "child"
+name = { en = "A child with a scarf", it = "Un bambino con la sciarpa" }
+text = { en = "Can I have a shelf of children's books? Three, all together!", it = "Posso avere dei libri per ragazzi? Tre, tutti insieme!" }
+thanks = { en = "The cat followed me in. It likes your shop.", it = "Il gatto mi ha seguito. Gli piace la sua bottega." }
+facet = "genre"
+value = "children"
+n = 3
+gift = "cat"
+
+[[visitor]]
+id = "romantic"
+name = { en = "A young man in love", it = "Un giovane innamorato" }
+text = { en = "Love stories, three side by side. It's for someone.", it = "Storie d'amore, tre una accanto all'altra. Sono per qualcuno." }
+thanks = { en = "Wish me luck. And keep the rose.", it = "Mi auguri buona fortuna. E tenga la rosa." }
+facet = "genre"
+value = "love"
+n = 3
+gift = "rose"
+
+[[visitor]]
+id = "historian"
+name = { en = "A history teacher", it = "Un professore di storia" }
+text = { en = "Three history books together, if you'd be so kind.", it = "Tre libri di storia insieme, se è così gentile." }
+thanks = { en = "Time well spent. Here.", it = "Tempo ben speso. Tenga." }
+facet = "genre"
+value = "history"
+n = 3
+gift = "hourglass"
+
+[[visitor]]
+id = "dreamer"
+name = { en = "A stargazer", it = "Un'astronoma dilettante" }
+text = { en = "Science fiction: three side by side, for the long nights.", it = "Fantascienza: tre una accanto all'altra, per le notti lunghe." }
+thanks = { en = "It came from a ship's cabin. Like a little planet.", it = "Veniva dalla cabina di una nave. Come un piccolo pianeta." }
+facet = "genre"
+value = "scifi"
+n = 3
+gift = "globe"
+
+# --- which boxes arrive: every book, or a collection --------------------------------------------
+[[collection]]
+id = "italiana"
+name = { en = "Italian books", it = "Libri italiani" }
+text = { en = "Only books in Italian.", it = "Solo libri in italiano." }
+where = { lang = ["it"] }
+
+[[collection]]
+id = "sea"
+name = { en = "Seas and adventures", it = "Mari e avventure" }
+text = { en = "Sea stories, adventures, travels.", it = "Storie di mare, avventure, viaggi." }
+where = { genre = ["sea", "adventure", "travel"] }
+
+[[collection]]
+id = "night"
+name = { en = "Long nights", it = "Notti lunghe" }
+text = { en = "Ghosts, mysteries and science fiction.", it = "Fantasmi, gialli e fantascienza." }
+where = { genre = ["gothic", "mystery", "scifi"] }
+
+[[collection]]
+id = "verse"
+name = { en = "Poems and plays", it = "Poesia e teatro" }
+text = { en = "Only poetry and plays.", it = "Solo poesia e teatro." }
+where = { form = ["poetry", "drama"] }
+
+# --- the harmonies the shop recognises ----------------------------------------------------------
+# Each: what it looks for (kind), the least that counts (min), how much it is worth (weight), and
+# its name. A group's points also go down for a tag most books carry (rarity), and up by a quarter
+# when a separator frames it alone (frame). See OpenCurator's docs on the shelf mode.
+[[harmony]]
+id = "author"
+kind = "group"
+facet = "author"
+min = 2
+weight = $w_author
+name = { en = "A run of {value}", it = "Una fila di {value}" }
+
+[[harmony]]
+id = "series"
+kind = "group"
+facet = "series"
+min = 2
+weight = $w_series
+name = { en = "{value}, together", it = "{value}, insieme" }
+
+[[harmony]]
+id = "genre"
+kind = "group"
+facet = "genre"
+common = $common
+min = 3
+weight = $w_genre
+name = { en = "{value}", it = "{value}" }
+
+[[harmony]]
+id = "form"
+kind = "group"
+facet = "form"
+common = $common
+min = 3
+weight = $w_form
+name = { en = "{value.phrase}", it = "{value.phrase}" }
+
+[[harmony]]
+id = "lang"
+kind = "group"
+facet = "lang"
+common = $common
+min = 2
+weight = $w_lang
+name = { en = "Books in {value}", it = "Libri in {value}" }
+
+[[harmony]]
+id = "century"
+kind = "group"
+facet = "century"
+common = $common
+min = 3
+weight = $w_century
+name = { en = "{value}, side by side", it = "{value}, fianco a fianco" }
+
+[[harmony]]
+id = "country"
+kind = "group"
+facet = "country"
+common = $common
+min = 3
+weight = $w_country
+name = { en = "{value.phrase}", it = "{value.phrase}" }
+
+[[harmony]]
+id = "colour"
+kind = "group"
+facet = "colour"
+common = $common
+min = 3
+weight = $w_colour
+name = { en = "{value.phrase}", it = "{value.phrase}" }
+
+[[harmony]]
+id = "years"
+kind = "order"
+key = "year"
+min = 4
+ties = true
+weight = $w_years
+name = { en = "{from} → {to}", it = "{from} → {to}" }
+
+[[harmony]]
+id = "titles"
+kind = "order"
+key = "title"
+min = 4
+weight = $w_titles
+name = { en = "Titles from {from} to {to}", it = "Titoli dalla {from} alla {to}" }
+
+[[harmony]]
+id = "surnames"
+kind = "order"
+key = "surname"
+min = 4
+ties = true
+weight = $w_surnames
+name = { en = "Authors from {from} to {to}", it = "Autori da {from} a {to}" }
+
+[[harmony]]
+id = "heights"
+kind = "order"
+key = "height"
+min = 5
+ties = true
+weight = $w_heights
+name_up = { en = "A staircase, short to tall", it = "Una scalinata, dal basso all'alto" }
+name_down = { en = "A staircase, tall to short", it = "Una scalinata, dall'alto al basso" }
+name = { en = "A staircase", it = "Una scalinata" }
+
+[[harmony]]
+id = "hue"
+kind = "gradient"
+channel = "hue"
+min = 4
+step = $hue_step
+span = $hue_span
+weight = $w_hue
+name = { en = "From {from} to {to}", it = "{from} {to}" }
+
+[[harmony]]
+id = "light"
+kind = "gradient"
+channel = "light"
+min = 4
+step = $light_step
+span = $light_span
+weight = $w_light
+name_up = { en = "From dark to light", it = "Dallo scuro al chiaro" }
+name_down = { en = "From light to dark", it = "Dal chiaro allo scuro" }
+name = { en = "Light and dark", it = "Chiaro e scuro" }
+
+[[harmony]]
+id = "mirror"
+kind = "mirror"
+facet = "colour"
+min = 5
+weight = $w_mirror
+name = { en = "Colours in a mirror", it = "Colori allo specchio" }
+
+[[harmony]]
+id = "skyline"
+kind = "mirror"
+key = "height"
+tolerance = 4
+min = 5
+weight = $w_skyline
+name = { en = "A symmetric skyline", it = "Un profilo simmetrico" }
+
+[[harmony]]
+id = "stripes"
+kind = "alternate"
+facet = "colour"
+min = 4
+weight = $w_stripes
+name = { en = "Stripes of {a} and {b}", it = "A strisce, {a} e {b}" }
+
+# --- colour names, for gradients ("From blue to green"; in Italian "Dal blu al verde") -----------
+[[colour_name]]
+from = 345
+to = 15
+name = { en = "red", it = "rosso", from_it = "Dal rosso", to_it = "al rosso" }
+[[colour_name]]
+from = 15
+to = 42
+name = { en = "orange", it = "arancio", from_it = "Dall'arancio", to_it = "all'arancio" }
+[[colour_name]]
+from = 42
+to = 66
+name = { en = "yellow", it = "giallo", from_it = "Dal giallo", to_it = "al giallo" }
+[[colour_name]]
+from = 66
+to = 170
+name = { en = "green", it = "verde", from_it = "Dal verde", to_it = "al verde" }
+[[colour_name]]
+from = 170
+to = 255
+name = { en = "blue", it = "blu", from_it = "Dal blu", to_it = "al blu" }
+[[colour_name]]
+from = 255
+to = 320
+name = { en = "purple", it = "viola", from_it = "Dal viola", to_it = "al viola" }
+[[colour_name]]
+from = 320
+to = 345
+name = { en = "pink", it = "rosa", from_it = "Dal rosa", to_it = "al rosa" }

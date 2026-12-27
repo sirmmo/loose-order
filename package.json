@@ -1,0 +1,13 @@
+{
+  "name": "cozy-shelves",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "description": "A cozy game of putting real public-domain books in order, on the OpenCurator engine's shelf mode.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node vendor/opencurator/tools/check.mjs game",
+    "data": "node tools/books/build.mjs"
+  }
+}
