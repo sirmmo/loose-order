@@ -81,6 +81,8 @@ const NOT_A_SERIES = /colecci[oó]n|biblioteca|library|classics|ballantine|monog
 const ARTICLES = /^(the|a|an|il|lo|la|i|gli|le|l|un|uno|una|le|les|der|die|das|ein|eine|el|los|las|de|het|en)\s+/;
 const sortTitle = (t) => fold(t).replace(ARTICLES, '').replace(/^(the|a|an)\s+/, '') || fold(t);
 const LAST_YEAR = 1965;
+/** The countries where a language is spoken, for an author's citizenships. */
+const SPOKEN = { it: ['it', 'ch', 'rome'], de: ['de', 'at', 'ch'], fr: ['fr', 'be', 'ch', 'ca'], es: ['es', 'mx', 'ar'], pt: ['pt', 'br'], nl: ['nl', 'be'], en: ['uk', 'us', 'ie', 'ca', 'au', 'nz', 'za', 'in'], da: ['dk'], no: ['no'], sv: ['se', 'fi'], fi: ['fi'], ru: ['ru'], pl: ['pl'], hu: ['hu'], cs: ['cz'], el: ['gr'] };
 const LATIN = /^[\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u02B0-\u02FF\u0300-\u036F]+$/;
 const excluded = { script: 0, periodical: 0, slur: 0, rights: 0, noYear: 0, noCatalog: 0, sound: 0, noAuthor: 0 };
 const why = [];
@@ -137,12 +139,17 @@ for (const [pg, c] of chains) {
   const text = pool.join(' | ');
   const form = formOf(text, [...all('form', c.chain), ...all('genre', c.chain)].map((g) => (g.en || '').toLowerCase()));
 
+  const lang = cat.languages[0] || 'en';
   // Country: of origin, else the first author's citizenship.
   const countryFrom = (qids) => { for (const q of qids) { const lab = countryLabel.get(q) || ''; const rule = COUNTRY_RULES.find(([, re]) => re.test(lab)); if (rule) return rule[0]; } return null; };
-  const country = countryFrom(first('country', c.chain).map((x) => x.v)) || countryFrom(lead.citizen);
+  // Of an author with several citizenships, the first, unless the book's language is not spoken
+  // there and is in another (Matilde Serao, born in Patras, wrote in Italian: Italy, not Greece;
+  // Freud stays Austrian).
+  const speaks = (q) => (SPOKEN[lang] || []).includes(countryFrom([q]));
+  const citizenships = speaks(lead.citizen[0]) ? lead.citizen : [...lead.citizen].sort((a, b) => speaks(b) - speaks(a));
+  const country = countryFrom(first('country', c.chain).map((x) => x.v)) || countryFrom(citizenships);
 
   const series = first('series', c.chain).filter((s) => /^Q\d+$/.test(s.v) && !NOT_A_SERIES.test(s.en || '')).map((s) => ({ id: s.v, en: s.en || s.it || s.v, it: s.it || s.en || s.v }));
-  const lang = cat.languages[0] || 'en';
   const wt = first('titles', c.chain)[0] || {};
   candidates.push({
     pg: Number(pg), qid: c.qid, match: c.match, chain: c.chain, links: c.links, downloads: r.downloads || 0, bytes: r.txt || r.html || null, rights: r.rights || 'Public domain in the USA.',

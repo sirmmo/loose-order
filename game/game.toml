@@ -98,7 +98,7 @@ start = 2
 
 [[decoration]]
 id = "space"
-name = { en = "A little space", it = "Un po' di spazio" }
+name = { en = "A little space", it = "Un po’ di spazio" }
 width = 10
 start = 4
 

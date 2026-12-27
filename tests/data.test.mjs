@@ -140,8 +140,8 @@ test('the two titles by and about Black American writers are on the shelves, eac
   assert.equal(essay.author, 'J. Saunders Redding');
   assert.equal(essay.year, 1951);   // the first edition; Wikidata has only the 1962 reprint
   for (const b of [poets, essay]) {
-    assert.match(b.note.en, /^The title uses a term of its time\. /);
-    assert.match(b.note.it, /^Il titolo usa un termine del suo tempo\. /);
+    assert.match(b.note.en, /^The title uses a term of its time, now outdated\. /);
+    assert.match(b.note.it, /^Il titolo usa un termine del suo tempo, oggi superato\. /);
     assert.ok(!EXCLUDE_TITLE.test(b.note.en) && !EXCLUDE_TITLE.test(b.note.it), 'the notes do not repeat the term');
   }
   // Only these: every other book with a note would be a mistake.

@@ -18,6 +18,8 @@ const SETTINGS = 'loose-order.settings';
 const DEFAULTS = { lang: null, sound: true, sparkle: true, names: true, score: true, hints: true, guide: true };
 const touchy = matchMedia('(hover: none), (pointer: coarse)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+/** A name whose initials stay with it on one line (J.\u00a0Saunders Redding). */
+const nameText = (s) => String(s ?? '').replace(/\b(\p{Lu}\.) (?=\p{Lu})/gu, '$1\u00a0');
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -174,7 +176,7 @@ function heldStrip() {
   if (!ui.held || !(touchy.matches || innerWidth < 900)) return '';
   if (ui.held.kind === 'item') {
     const w = engine.item(ui.held.id);
-    return `<div class="held-strip"><p><b>${esc(t('held.title'))}:</b> ${esc(w.title)} <span class="note">· ${esc(w.author)}, ${w.year}</span></p><p><button class="btn small" data-act="about">${esc(t('held.about'))}</button> <button class="btn small quiet" data-act="putdown">${esc(t('held.down'))}</button></p></div>`;
+    return `<div class="held-strip"><p><b>${esc(t('held.title'))}:</b> ${esc(w.title)} <span class="note">· ${esc(nameText(w.author))}, ${w.year}</span></p><p><button class="btn small" data-act="about">${esc(t('held.about'))}</button> <button class="btn small quiet" data-act="putdown">${esc(t('held.down'))}</button></p></div>`;
   }
   const kind = ui.held.deco || st.rows[ui.held.row][ui.held.at].slice(1);
   return `<div class="held-strip"><p><b>${esc(t('held.title'))}:</b> ${esc(decoName(kind))}</p><p><button class="btn small quiet" data-act="putdown">${esc(t('held.down'))}</button></p></div>`;
@@ -513,7 +515,7 @@ function showCard(id, pinned = false, near = null) {
   c.innerHTML = `<button class="x" data-act="close-card" aria-label="${esc(t('card.close'))}">×</button>
 <div class="card-body"><div class="card-spine" style="--w:${w.spine.width};--h:${w.spine.height}">${spineHtml(id)}</div><div>
 <h3>${esc(w.title)}</h3>${w.full && w.full !== w.title ? `<p class="sub">${esc(w.full.slice(w.title.length).replace(/^[\s;:,.—–-]+/, ''))}</p>` : ''}${alt ? `<p class="alt">${esc(alt)}</p>` : ''}${w.note ? `<p class="context">${esc(text(w.note))}</p>` : ''}
-<p class="by">${esc(t('card.by', { author: w.author }))} · ${esc(t('card.year', { year: w.year < 0 ? `${-w.year} ${L() === 'it' ? 'a.C.' : 'BC'}` : w.year }))}</p>
+<p class="by">${esc(t('card.by', { author: nameText(w.author) }))} · ${esc(t('card.year', { year: w.year < 0 ? `${-w.year} ${L() === 'it' ? 'a.C.' : 'BC'}` : w.year }))}</p>
 <p class="chips">${chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</p>
 <dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
 <p class="links"><a href="https://www.gutenberg.org/ebooks/${w.refs.gutenberg}" target="_blank" rel="noopener">${esc(t('card.read'))}</a> · <a href="https://www.wikidata.org/wiki/${w.refs.wikidata}" target="_blank" rel="noopener">${esc(t('card.wikidata'))} ${esc(w.refs.wikidata)}</a>${w.refs.wikidata_match ? ` <small>(${esc(t('card.matched'))})</small>` : ''}</p>
@@ -554,8 +556,11 @@ function toast(msg, kind = '') {
   el.textContent = msg;
   el.addEventListener('click', () => el.remove());
   box.replaceChildren(el);
-  setTimeout(() => el.classList.add('out'), 3800);
-  setTimeout(() => el.remove(), 4400);
+  // On a phone it sits over the top bar: a shorter while, and gone at the next touch elsewhere.
+  const phone = innerWidth < 900;
+  if (phone) setTimeout(() => document.addEventListener('pointerdown', () => el.remove(), { once: true }), 400);
+  setTimeout(() => el.classList.add('out'), phone ? 2600 : 3800);
+  setTimeout(() => el.remove(), phone ? 3200 : 4400);
 }
 
 // ------------------------------------------------------------------------------------- the day, the photo, sharing

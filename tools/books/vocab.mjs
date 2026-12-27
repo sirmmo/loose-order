@@ -23,7 +23,7 @@ export const GENRES = [
   { id: 'lives', en: 'Lives & letters', it: 'Vite e lettere', words: ['biograph', 'autobiograph', 'diaries', 'correspondence', 'letters', 'journals', 'memoirs', 'essays, letters', 'speeches', 'biografi', 'lettere', 'memorie'] },
   { id: 'myth', en: 'Myths & legends', it: 'Miti e leggende', words: ['mythology', 'legends', 'folklore', 'epic', 'arthurian', 'sagas', 'mythical', 'gods', 'heroes', 'miti', 'leggend'] },
   { id: 'west', en: 'The Wild West', it: 'Il selvaggio West', words: ['western stories', 'frontier and pioneer life', 'cowboys', 'west (u.s.)', 'ranch life', 'western'] },
-  { id: 'family', en: 'Families & growing up', it: 'Famiglie e crescere', words: ['domestic fiction', 'families', 'siblings', 'fathers and', 'mothers and', 'orphans', 'bildungsromans', 'coming of age', 'sisters', 'brothers', 'family', 'famiglia'] },
+  { id: 'family', en: 'Families & growing up', it: 'Famiglia e crescita', words: ['domestic fiction', 'families', 'siblings', 'fathers and', 'mothers and', 'orphans', 'bildungsromans', 'coming of age', 'sisters', 'brothers', 'family', 'famiglia'] },
   { id: 'society', en: 'Society & politics', it: 'Società e politica', words: ['politics', 'political', 'sociology', 'economics', 'social conditions', 'social classes', 'social problems', 'labor', 'socialism', 'government', 'società', 'politic'] },
 ];
 
@@ -162,8 +162,8 @@ export const KEPT_TITLES = {
   // subjects: "American poetry -- African American authors", "African American poets -- Biography".
   60003: {
     note: {
-      en: 'The title uses a term of its time. The book is an anthology of poems by Black American poets, gathered in 1923 by Robert T. Kerlin.',
-      it: 'Il titolo usa un termine del suo tempo. Il libro è un’antologia di poesie di poeti afroamericani, raccolte nel 1923 da Robert T. Kerlin.',
+      en: 'The title uses a term of its time, now outdated. The book is an anthology of poems by Black American poets, gathered in 1923 by Robert T. Kerlin.',
+      it: 'Il titolo usa un termine del suo tempo, oggi superato. Il libro è un’antologia di poesie di poeti afroamericani, raccolte nel 1923 da Robert T. Kerlin.',
     },
   },
   // J. Saunders Redding (Q41799670: ethnic group African Americans; writer, literary scholar);
@@ -172,8 +172,8 @@ export const KEPT_TITLES = {
   61818: {
     year: 1951,
     note: {
-      en: 'The title uses a term of its time. The book is a personal essay on being Black in America by J. Saunders Redding, a Black American writer and scholar.',
-      it: 'Il titolo usa un termine del suo tempo. Il libro è un saggio personale sull’essere neri in America di J. Saunders Redding, scrittore e studioso afroamericano.',
+      en: 'The title uses a term of its time, now outdated. The book is a personal essay by J. Saunders Redding, a Black American writer and scholar, on being Black in America.',
+      it: 'Il titolo usa un termine del suo tempo, oggi superato. Il libro è un saggio personale di J. Saunders Redding, scrittore e studioso afroamericano, sull’essere neri in America.',
     },
   },
 };

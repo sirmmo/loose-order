@@ -24,7 +24,7 @@ const OUT = process.env.OUT || 'shots';
 const SEED = process.env.SEED || 'nook-1653';
 const NOTED = 'pg61818';
 const NAMES = { en: 'Loose Order', it: 'Ordine sparso' };
-const NOTES = { en: /^The title uses a term of its time\. The book is a personal essay on being Black in America by J\. Saunders Redding/, it: /^Il titolo usa un termine del suo tempo\. Il libro è un saggio personale sull’essere neri in America di J\. Saunders Redding/ };
+const NOTES = { en: /^The title uses a term of its time, now outdated\. The book is a personal essay by J\. Saunders Redding, a Black American writer and scholar, on being Black in America\.$/, it: /^Il titolo usa un termine del suo tempo, oggi superato\. Il libro è un saggio personale di J\. Saunders Redding, scrittore e studioso afroamericano, sull’essere neri in America\.$/ };
 mkdirSync(OUT, { recursive: true });
 const failures = [];
 const fail = (m) => { failures.push(m); console.log(`  FAIL ${m}`); };
@@ -162,7 +162,7 @@ async function run(name, { viewport, touch, lang }) {
     const note = ((await page.locator('#card .context').textContent().catch(() => '')) || '').trim();
     if (h3 !== 'On Being Negro in America') fail(`${name}: the card's title is "${h3}"`);
     if (!NOTES[lang].test(note)) fail(`${name}: the card's note is "${note}"`); else console.log(`  note: ${note.slice(0, 60)}…`);
-    if (!(await page.textContent('#card .by')).includes('J. Saunders Redding')) fail(`${name}: the card's author`);
+    if (!(await page.textContent('#card .by')).replace(/\u00a0/g, ' ').includes('J. Saunders Redding')) fail(`${name}: the card's author`);
     await page.screenshot({ path: `${OUT}/${name}-6b-noted-card.png` });
     if (touch) { await page.locator('#card .x').tap(); await page.locator('.held-strip [data-act="putdown"]').tap(); } else await page.mouse.move(5, 5);
     await page.waitForTimeout(200);

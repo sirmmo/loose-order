@@ -51,8 +51,8 @@ Black Americans, which the title filter catches. They are on the shelves (`KEPT_
 
 | Book | The note (English / Italian) | Checked in |
 |---|---|---|
-| *Negro Poets and Their Poems*, ebook 60003, [Q105773119](https://www.wikidata.org/wiki/Q105773119) | The title uses a term of its time. The book is an anthology of poems by Black American poets, gathered in 1923 by Robert T. Kerlin. / Il titolo usa un termine del suo tempo. Il libro è un’antologia di poesie di poeti afroamericani, raccolte nel 1923 da Robert T. Kerlin. | Gutenberg's record (author Kerlin, Robert Thomas; subjects "American poetry -- African American authors", "African American poets -- Biography"); Wikidata: a poetry anthology first published 1923, edited by Robert T. Kerlin ([Q94286340](https://www.wikidata.org/wiki/Q94286340), American educator, minister and civil rights activist), published by The Associated Publishers |
-| *On Being Negro in America*, ebook 61818, [Q90680203](https://www.wikidata.org/wiki/Q90680203) | The title uses a term of its time. The book is a personal essay on being Black in America by J. Saunders Redding, a Black American writer and scholar. / Il titolo usa un termine del suo tempo. Il libro è un saggio personale sull’essere neri in America di J. Saunders Redding, scrittore e studioso afroamericano. | Gutenberg's record (author Redding, J. Saunders; subjects "African Americans -- Race identity", "United States -- Race relations"); Wikidata: author J. Saunders Redding ([Q41799670](https://www.wikidata.org/wiki/Q41799670), American writer and educator, ethnic group African Americans) |
+| *Negro Poets and Their Poems*, ebook 60003, [Q105773119](https://www.wikidata.org/wiki/Q105773119) | The title uses a term of its time, now outdated. The book is an anthology of poems by Black American poets, gathered in 1923 by Robert T. Kerlin. / Il titolo usa un termine del suo tempo, oggi superato. Il libro è un’antologia di poesie di poeti afroamericani, raccolte nel 1923 da Robert T. Kerlin. | Gutenberg's record (author Kerlin, Robert Thomas; subjects "American poetry -- African American authors", "African American poets -- Biography"); Wikidata: a poetry anthology first published 1923, edited by Robert T. Kerlin ([Q94286340](https://www.wikidata.org/wiki/Q94286340), American educator, minister and civil rights activist), published by The Associated Publishers |
+| *On Being Negro in America*, ebook 61818, [Q90680203](https://www.wikidata.org/wiki/Q90680203) | The title uses a term of its time, now outdated. The book is a personal essay by J. Saunders Redding, a Black American writer and scholar, on being Black in America. / Il titolo usa un termine del suo tempo, oggi superato. Il libro è un saggio personale di J. Saunders Redding, scrittore e studioso afroamericano, sull’essere neri in America. | Gutenberg's record (author Redding, J. Saunders; subjects "African Americans -- Race identity", "United States -- Race relations"); Wikidata: author J. Saunders Redding ([Q41799670](https://www.wikidata.org/wiki/Q41799670), American writer and educator, ethnic group African Americans) |
 
 The notes name Kerlin as the anthology's compiler, not as a Black writer: the sources checked do not
 say so. Wikidata has only the 1962 reprint of Redding's essay; its year here is 1951, the first
@@ -78,7 +78,9 @@ Each book's tags come from a small, friendly vocabulary with English and Italian
   subjects);
 - **language** (the edition's), **century** (as an Italian says it: il Settecento, l'Ottocento…),
   **country** of origin (Wikidata's states and old states gathered by name: the Kingdom of Prussia
-  is Germany, the Republic of Florence Italy), **series** (only those with two books or more, and not
+  is Germany, the Republic of Florence Italy; else the first author's citizenship, and of several
+  the one where the book's language is spoken if the first is not such: Matilde Serao is Italy,
+  not Greece, Freud stays Austria), **series** (only those with two books or more, and not
   publishers' series), and the spine's **colour** family.
 
 Sort keys are folded (lower case, no accents, no leading article in English, Italian, French,
@@ -91,7 +93,7 @@ Built 27 December 2026 (also in `counts` in `data/books.json`):
 - **2,471 books** from 3,673 candidates; 1,776 linked by Wikidata itself, 692 matched by title and
   author, 3 linked by hand; 1,218 authors.
 - Languages: English 2,059, French 107, German 99, **Italian 97**, Spanish 50, Finnish 12,
-  Portuguese 12, Dutch 8, Esperanto 7, Danish 6, others 13; 99 from Italy (in Italian or in translation).
+  Portuguese 12, Dutch 8, Esperanto 7, Danish 6, others 13; 111 from Italy (in Italian or in translation).
 - Forms: novels 1,328, non-fiction 552, short stories 276, poetry 173, plays 142.
 - Kinds: history 616, adventures 331, love 310, faith & philosophy 309, science fiction 278,
   children’s 275, fairy tales & fantasy 252 … the Wild West 39; 351 books have no kind but their form.

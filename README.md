@@ -23,7 +23,7 @@ the books, the spines, and their tests.
 
 2,400-odd real books in the public domain in the USA: titles and ebook numbers from Project
 Gutenberg's catalog (its catalog data "are granted to the public domain"), facts from Wikidata (CC0),
-97 in Italian and about a hundred from Italy. Every book keeps its links:
+97 in Italian and about a hundred more from Italy. Every book keeps its links:
 its page on gutenberg.org (to read it free) and its Wikidata item. No ebook text is included, no
 photo of a real book: every **spine is drawn by the game** from the book's data (`js/spine-model.js`,
 `js/spine-svg.js`): the cloth's colour from a palette for its kind and a hash of its number, its
