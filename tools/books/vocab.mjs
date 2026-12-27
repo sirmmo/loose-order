@@ -153,7 +153,7 @@ export const COLOURS = {
 export const EXCLUDE_SHELVES = ['periodicals', 'the american missionary', 'reports & conference proceedings', 'encyclopedias/dictionaries/reference', 'how to ...', 'teaching & education', 'journal of', 'index', 'magazine', 'punch', 'notes and queries', 'gutenberg', 'reference'];
 export const EXCLUDE_SUBJECTS = ['periodicals', 'indexes', 'catalogs', 'dictionaries', 'directories', 'bibliography', 'textbooks', 'readers (primary)', 'grammar', 'tables', 'handbooks, manuals', 'pornography', 'erotic'];
 // Spelled-out slurs that some old titles carry: such a book stays out of the game's shelves...
-export const EXCLUDE_TITLE = /\b(nigger|nigra|negro|darkey|darky|coon|jap|chinaman|squaw|redskin|injun|half-breed|clansman|white man's burden)\b/i;
+export const EXCLUDE_TITLE = /\b(nigger|nigra|negro|darkey|darky|coon|jap|chinaman|squaw|redskin|injun|half-breed|clansman|white man's burden|sambo|mingo)\b/i;
 // ...except these, by and about Black American writers, whose titles use the term of their time:
 // they stay, and their card says so. The facts were checked in the Gutenberg catalog's records and
 // on Wikidata (the authors' items); `year` corrects a date Wikidata has only for a later reprint.

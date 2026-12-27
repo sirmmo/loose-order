@@ -100,7 +100,7 @@ Built 27 December 2026 (also in `counts` in `data/books.json`):
 - 33 countries (56 books without one), 46 series, 8 centuries.
 - Left out: 1,237 without a year of first publication (or with only an ebook's date), 384
   periodicals, indexes and the like, 25 not in the public domain in the USA, 23 without an author,
-  19 in other scripts, 13 audio, 6 for a slur in the title (listed by the builder); 2 kept with a
+  19 in other scripts, 13 audio, 7 for a slur in the title (listed by the builder; *The Story of Little Black Sambo* with *Little Black Mingo* added on 27 Dec 2026); 2 kept with a
   note (above).
 - Spines: blue 519, brown 428, red 413, orange 281, green 268, pink 164, purple 120, yellow 100,
   grey 82, cream 53, black 43; bindings: decorated cloth 944, modern cloth 605, Victorian gilt 522,
