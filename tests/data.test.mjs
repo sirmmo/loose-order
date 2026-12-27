@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spineFor, family, styleFor } from '../js/spine-model.js';
-import { GENRES, FORMS, CENTURIES, EXCLUDE_TITLE } from '../tools/books/vocab.mjs';
+import { GENRES, FORMS, CENTURIES, EXCLUDE_TITLE, KEPT_TITLES } from '../tools/books/vocab.mjs';
 import { parseCsv, mainTitle, catalogAuthors } from '../tools/books/catalog.mjs';
 
 const doc = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8'));
@@ -49,10 +49,11 @@ test('one ebook per work and language', () => {
   }
 });
 
-test('titles, authors and years are there, and no title carries a slur', () => {
+test('titles, authors and years are there, and no title carries a slur but the two kept with a note', () => {
   for (const b of books) {
     assert.ok(b.title && b.title.length < 200 && !/\n/.test(b.title), b.id);
-    assert.ok(!EXCLUDE_TITLE.test(b.title) && !EXCLUDE_TITLE.test(b.full || ''), b.title);
+    if (KEPT_TITLES[b.refs.gutenberg]) assert.ok(b.note, b.id);
+    else assert.ok(!EXCLUDE_TITLE.test(b.title) && !EXCLUDE_TITLE.test(b.full || ''), b.title);
     assert.ok(b.author && b.by, b.id);
     assert.ok(Number.isInteger(b.year) && b.year > -3000 && b.year <= 1965, `${b.id} ${b.year}`);
     assert.equal(b.keys.year, b.year);
@@ -125,4 +126,24 @@ test('the catalog reader: quoted fields, titles, authors', () => {
   assert.deepEqual([a.name, a.surname, a.born, a.died, a.role], ['Charles Dickens', 'Dickens', 1812, 1870, null]);
   assert.equal(catalogAuthors('Hammurabi, King of Babylonia')[0].name, 'Hammurabi, King of Babylonia');
   assert.equal(b.role, 'Illustrator');
+});
+
+test('the two titles by and about Black American writers are on the shelves, each with its note in English and Italian', () => {
+  assert.deepEqual(Object.keys(KEPT_TITLES).sort(), ['60003', '61818']);
+  assert.deepEqual(doc.counts.kept_with_a_note, ['pg60003', 'pg61818']);
+  const poets = books.find((b) => b.id === 'pg60003');
+  const essay = books.find((b) => b.id === 'pg61818');
+  assert.equal(poets.title, 'Negro Poets and Their Poems');
+  assert.equal(poets.author, 'Robert T. Kerlin');
+  assert.equal(poets.year, 1923);
+  assert.equal(essay.title, 'On Being Negro in America');
+  assert.equal(essay.author, 'J. Saunders Redding');
+  assert.equal(essay.year, 1951);   // the first edition; Wikidata has only the 1962 reprint
+  for (const b of [poets, essay]) {
+    assert.match(b.note.en, /^The title uses a term of its time\. /);
+    assert.match(b.note.it, /^Il titolo usa un termine del suo tempo\. /);
+    assert.ok(!EXCLUDE_TITLE.test(b.note.en) && !EXCLUDE_TITLE.test(b.note.it), 'the notes do not repeat the term');
+  }
+  // Only these: every other book with a note would be a mistake.
+  assert.equal(books.filter((b) => b.note).length, 2);
 });

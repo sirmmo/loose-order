@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readCatalog, mainTitle, catalogAuthors, fold } from './catalog.mjs';
-import { GENRES, FORMS, CENTURIES, centuryOf, LANGUAGES, COUNTRY_RULES, COUNTRIES, COLOURS, EXCLUDE_SHELVES, EXCLUDE_SUBJECTS, EXCLUDE_TITLE } from './vocab.mjs';
+import { GENRES, FORMS, CENTURIES, centuryOf, LANGUAGES, COUNTRY_RULES, COUNTRIES, COLOURS, EXCLUDE_SHELVES, EXCLUDE_SUBJECTS, EXCLUDE_TITLE, KEPT_TITLES } from './vocab.mjs';
 import { spineFor } from '../../js/spine-model.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -96,10 +96,11 @@ for (const [pg, c] of chains) {
   const subjText = cat.subjects.join(' | ').toLowerCase();
   if (EXCLUDE_SHELVES.some((w) => shelvesText.includes(w)) || EXCLUDE_SUBJECTS.some((w) => subjText.includes(w))) { excluded.periodical++; continue; }
   const title = mainTitle(cat.title);
-  if (!title || EXCLUDE_TITLE.test(cat.title)) { excluded.slur++; why.push(`pg${pg} ${title}: title`); continue; }
+  const kept = KEPT_TITLES[pg] || null;
+  if (!title || (EXCLUDE_TITLE.test(cat.title) && !kept)) { excluded.slur++; why.push(`pg${pg} ${title}: title`); continue; }
 
   // The year the work first came out. A date from the digital age is the ebook's, not the book's.
-  const year = minYear(first('published', c.chain)) ?? minYear(first('inception', c.chain));
+  const year = kept?.year ?? minYear(first('published', c.chain)) ?? minYear(first('inception', c.chain));
   if (year === null || year > LAST_YEAR) { excluded.noYear++; continue; }
   // Titles the spines can letter: the Latin script (the spine fonts have no other).
   if (!LATIN.test(cat.title.replace(/\s+/g, ' '))) { excluded.script++; continue; }
@@ -146,7 +147,7 @@ for (const [pg, c] of chains) {
   candidates.push({
     pg: Number(pg), qid: c.qid, match: c.match, chain: c.chain, links: c.links, downloads: r.downloads || 0, bytes: r.txt || r.html || null, rights: r.rights || 'Public domain in the USA.',
     title, full: cat.title.replace(/\s*\r?\n\s*/g, ' ').trim(), workTitle: { en: wt.en || null, it: wt.it || null },
-    authors, surname, year, genres, form, lang, country, series, issued: cat.issued,
+    authors, surname, year, genres, form, lang, country, series, issued: cat.issued, note: kept?.note || null,
   });
 }
 
@@ -159,7 +160,8 @@ for (const b of candidates) {
   const ak = b.authors[0].qid || b.authors[0].name;
   const isIt = b.lang === 'it';
   if ((perAuthor.get(ak) || 0) >= PER_AUTHOR) continue;
-  if (chosen.length >= TARGET && !isIt) continue;
+  // Every Italian book that qualifies, and the titles kept with a note, whatever their fame.
+  if (chosen.length >= TARGET && !isIt && !b.note) continue;
   byWork.add(`${b.qid}|${b.lang}`);
   perAuthor.set(ak, (perAuthor.get(ak) || 0) + 1);
   chosen.push(b);
@@ -191,6 +193,8 @@ const works = chosen.map((b) => {
     },
     keys: { year: b.year, title: sortTitle(b.title), surname: fold(b.surname), height: spine.height, width: spine.width },
     spine,
+    // A word about the title, for the card (KEPT_TITLES in vocab.mjs).
+    ...(b.note ? { note: b.note } : {}),
     refs: { gutenberg: b.pg, wikidata: b.qid, ...(b.match !== 'stated' ? { wikidata_match: b.match } : {}) },
     rights: b.rights,
     downloads: b.downloads,
@@ -226,7 +230,7 @@ const doc = {
     spines: { name: 'Spines drawn by the game (js/spine-model.js)', licence: 'CC0 1.0', used: 'colour, height, thickness, binding style and lettering of every spine' },
   },
   counts: {
-    books: works.length, candidates: candidates.length, excluded,
+    books: works.length, candidates: candidates.length, excluded, kept_with_a_note: works.filter((w) => w.note).map((w) => w.id),
     languages: Object.fromEntries([...used('lang')].map((l) => [l, works.filter((w) => w.tags.lang === l).length]).sort((a, b) => b[1] - a[1])),
     matched_by_title: works.filter((w) => w.refs.wikidata_match === 'title+author').length,
     matched_by_hand: works.filter((w) => w.refs.wikidata_match === 'manual').length,

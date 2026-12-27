@@ -1,4 +1,6 @@
-# Cozy Shelves (working title)
+# Ordine sparso / Loose Order
+
+**Play: https://ingmmo.com/loose-order/** (English and Italian)
 
 A cozy game about putting things in order. Boxes of real old books arrive at a little bookshop
 corner, a day at a time; you unpack them onto the shelves in whatever order and groups you like, and
@@ -8,11 +10,12 @@ it glows, chimes softly and goes into your notebook. There is no clock, no wrong
 to lose. At the end of a day, a photo of your library (PNG) and a link that opens the same library
 for anyone (the shop's seed and every move).
 
-"Cozy Shelves" / "Scaffali" are working titles; see *Names* below.
+*In ordine sparso* is Italian for "in no set order": whatever order you choose counts. The game is
+**Ordine sparso** in Italian and **Loose Order** in English.
 
 It is a game on [OpenCurator](https://github.com/sirmmo/opencurator) (the engine of
 [Wunderkammer](https://ingmmo.com/wunderkammer/)), in its **shelf mode** (branch `shelf` of
-OpenCurator, vendored here in `vendor/opencurator/`): the rules, the arrangement scorer, the boxes,
+OpenCurator, now merged into its main; vendored here in `vendor/opencurator/`): the rules, the arrangement scorer, the boxes,
 visitors, rewards and saves are the engine's, configured by `game/`; this repository has the page,
 the books, the spines, and their tests.
 
@@ -27,7 +30,14 @@ photo of a real book: every **spine is drawn by the game** from the book's data 
 height from its form and age, its thickness from the length of its text, its binding from the year
 it first came out (calf with raised bands, lettering pieces, Victorian gilt, decorated cloth, plain
 modern cloth), its lettering read top to bottom for English books and bottom to top for the rest,
-as on real European spines. See [DATA.md](DATA.md).
+as on real European spines. A long title wraps onto two lines along the spine (three on a wide
+one) or is lettered smaller, down to a readable least size; only beyond that is it shortened, at a
+word, with an ellipsis. The book's card always shows the whole title.
+
+Two books whose titles use the term of their time for Black Americans, *Negro Poets and Their
+Poems* (an anthology of Black American poets gathered by Robert T. Kerlin, 1923) and *On Being
+Negro in America* (J. Saunders Redding, 1951), are on the shelves with a short note on their card,
+in English and Italian; six other titles with slurs stay out. See [DATA.md](DATA.md).
 
 ## Play
 
@@ -53,7 +63,8 @@ seas and adventures, long nights, poems and plays).
 | `data/books.json` | the books, built by `tools/books/` |
 | `tools/books/` | the dataset builder: `fetch.mjs`, `rdf.mjs`, `match.mjs`, `build.mjs`, `vocab.mjs`, `catalog.mjs`, `links.tsv` |
 | `vendor/opencurator/` | the engine, copied by `tools/vendor-opencurator.sh` (version and commit in `VERSION`) |
-| `tests/` | node tests (the data, the game folder, the scorer on real books, determinism) and `tests/play/playthrough.mjs` (Playwright) |
+| `tests/` | node tests (the data, the game folder, the scorer on real books, determinism, the spines' lettering, the static site) and `tests/play/playthrough.mjs` (Playwright; `tests/play/serve.mjs` serves a folder under a base path) |
+| `.github/workflows/pages.yml` | tests, the play-through on the assembled site at `/loose-order/`, and the deploy to GitHub Pages |
 | `fonts/` | IM Fell English, Bodoni Moda, Cormorant Garamond, Barlow Condensed (the spines' letterings), Spectral, Caveat: SIL OFL (`fonts/OFL.txt`) |
 
 ## Develop
@@ -70,17 +81,22 @@ sh tools/assemble.sh _site                 # the static site
 # the play-through (desktop and phone, English and Italian), with a server on 8841:
 docker run --rm --network host -v $PWD:/w -w /w mcr.microsoft.com/playwright:v1.49.1-noble \
   sh -c 'npm i --no-save playwright@1.49.1 >/dev/null && node tests/play/playthrough.mjs'
+# ... or on the assembled site under the site's base path, as the Pages workflow does:
+docker run --rm --network host -v $PWD:/w -w /w mcr.microsoft.com/playwright:v1.49.1-noble \
+  sh -c 'npm i --no-save playwright@1.49.1 >/dev/null && sh tools/assemble.sh _site && \
+    (node tests/play/serve.mjs _site 8841 /loose-order/ & sleep 1; \
+     URL=http://127.0.0.1:8841/loose-order/ node tests/play/playthrough.mjs)'
 ```
 
-## Names
+## Publishing
 
-Proposals, Italian and English, for the user to choose (none checked for trademarks yet):
-
-- **Costa a costa** / **Spine to Spine**: a book's spine is its *costa*; "costa a costa" is side by side (and sounds like coast to coast).
-- **Ordine sparso** / **Loose Order**: "in ordine sparso", in no set order: any order you choose counts.
-- **Polvere e oro** / **Dust and Gilt**: old books, gilt lettering.
-- **Lo scaffale quieto** / **The Quiet Shelf**.
-- **Dorsi** / **Spines**: short, plain, the thing itself.
+The site is GitHub Pages for [sirmmo/loose-order](https://github.com/sirmmo/loose-order), under the
+custom domain of the user's Pages site, at **https://ingmmo.com/loose-order/** (base path
+`/loose-order/`). `.github/workflows/pages.yml` runs on every push to `main`: the node tests and the
+game folder's check, the Playwright play-through on the assembled site served at `/loose-order/`,
+then `tools/assemble.sh _site` and the deploy. Every path in the site is relative, so nothing
+depends on the base path (`tests/build.test.mjs` checks). Settings → Pages → Source: *GitHub
+Actions*.
 
 ## Licence
 

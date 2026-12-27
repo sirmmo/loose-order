@@ -8,8 +8,9 @@ export const FAMILIES = {
   cormorant: "'Cormorant Garamond', Garamond, Georgia, serif",
   barlow: "'Barlow Condensed', 'Arial Narrow', sans-serif",
 };
-// How wide a letter is, on average, in ems, for each lettering (capitals where the style uses them).
-const ADVANCE = { fell: 0.46, bodoni: 0.74, cormorant: 0.43, barlow: 0.5 };
+// How wide a letter is, on average, in ems, for each lettering: in small letters, and in capitals.
+const ADVANCE = { fell: 0.46, bodoni: 0.5, cormorant: 0.43, barlow: 0.42 };
+const ADVANCE_CAPS = { fell: 0.64, bodoni: 0.74, cormorant: 0.6, barlow: 0.5 };
 const WEIGHT = { fell: 400, bodoni: 600, cormorant: 700, barlow: 600 };
 const CAPS = { calf: false, labels: true, gilt: true, cloth: false, modern: true };
 const SPACING = { fell: 0, bodoni: 0.06, cormorant: 0.01, barlow: 0.04 };
@@ -31,42 +32,91 @@ export function spineDefs() {
 <pattern id="sh-grain" width="9" height="7" patternUnits="userSpaceOnUse"><path d="M1 2c2-1 3 1 5 0M3 5.5c1.5-.8 3 .6 5-.2" stroke="#000" stroke-opacity=".09" stroke-width=".7" fill="none"/></pattern>`;
 }
 
-/** Splits a title in two lines at the space nearest its middle. */
-function twoLines(t) {
-  const mid = t.length / 2;
-  let best = -1;
-  for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
-  return best < 0 ? null : [t.slice(0, best), t.slice(best + 1)];
+/**
+ * A title broken at spaces into `n` lines (1 to 3) whose longest is as short as it can be, or null
+ * when it has too few words.
+ */
+export function splitLines(t, n) {
+  if (n === 1) return [t];
+  const spaces = [];
+  for (let i = 0; i < t.length; i++) if (t[i] === ' ') spaces.push(i);
+  if (spaces.length < n - 1) return null;
+  let best = null; let bestLen = Infinity;
+  const consider = (cuts) => {
+    const lines = []; let from = 0;
+    for (const c of cuts) { lines.push(t.slice(from, c)); from = c + 1; }
+    lines.push(t.slice(from));
+    const len = Math.max(...lines.map((l) => l.length));
+    if (len < bestLen) { bestLen = len; best = lines; }
+  };
+  if (n === 2) for (const a of spaces) consider([a]);
+  else for (let i = 0; i < spaces.length; i++) for (let j = i + 1; j < spaces.length; j++) consider([spaces[i], spaces[j]]);
+  return best;
+}
+
+// How large the letters may be across the spine, as a share of its width: one line, two lines
+// side by side, three (only on a wide spine); capitals need less room across than small letters
+// with their ascenders and descenders.
+const ACROSS = { caps: [0.56, 0.48, 0.31], lower: [0.56, 0.44, 0.29] };
+const LINE_GAP = 1.04;   // between two lines' centres, in ems
+const THREE_LINES = 24;  // the least width (in the shelf's units, inside the margins) for three lines
+// A shortened title does not end on a little word ("The Life and…").
+const LITTLE = new Set(['a', 'an', 'the', 'of', 'and', 'or', 'in', 'on', 'to', 'by', 'for', 'with', 'from', 'at', 'il', 'lo', 'la', 'i', 'gli', 'le', 'l', 'un', 'una', 'di', 'del', 'della', 'dei', 'e', 'ed', 'o', 'da', 'in', 'per', 'con', 'les', 'des', 'du', 'de', 'et', 'der', 'die', 'das', 'und', 'von', 'el', 'los', 'las', 'y']);
+
+/**
+ * How a text is lettered along a spine: { size, lines }. As large as fits, on one line, or on two
+ * side by side (three on a wide spine) when that makes the letters clearly larger; the whole text
+ * whenever it fits at `min` or larger (or as large as a narrow spine allows). Only beyond that is it shortened, at a word if it can be,
+ * with an ellipsis (then `short` is true), or, with `whole`, left off (null).
+ */
+export function fitLettering(text, { y0, y1, width, font, caps, max = 15, min = 6, whole = false }) {
+  const t = caps ? text.toLocaleUpperCase() : text;
+  const avail = y1 - y0;
+  const adv = (caps ? ADVANCE_CAPS : ADVANCE)[font] + SPACING[font];
+  const across = ACROSS[caps ? 'caps' : 'lower'];
+  // On the narrowest spines even one line cannot be `min` across: as large as they allow, then.
+  const least = Math.min(min, width * across[0]);
+  const layout = (s) => {
+    let best = null;
+    for (let n = 1; n <= (width >= THREE_LINES ? 3 : 2); n++) {
+      const lines = splitLines(s, n);
+      if (!lines) break;
+      const size = Math.min(max, width * across[n - 1], avail / (Math.max(...lines.map((l) => l.length)) * adv));
+      // Another line only when it makes the letters a good deal larger, or large enough at all.
+      if (!best || size > best.size * 1.12 || (best.size < least && size > best.size)) best = { size, lines };
+    }
+    return best;
+  };
+  const full = layout(t);
+  if (full.size >= least) return full;
+  if (whole) return null;   // a name that does not fit whole is better left off
+  // Shortened at a word: the most words that fit at the least size, not ending on a little word.
+  const words = t.split(' ');
+  const little = (w) => LITTLE.has(w.toLowerCase().replace(/[^\p{L}]/gu, ''));
+  for (let k = words.length - 1; k >= 1; k--) {
+    const kept = words.slice(0, k);
+    while (kept.length > 1 && little(kept[kept.length - 1])) kept.pop();
+    if (kept.length === 1 && little(kept[0])) break;
+    const s = `${kept.join(' ').replace(/[\s,;:.–—-]+$/, '')}…`;
+    const l = layout(s);
+    if (l.size >= least) return { size: l.size, lines: l.lines, short: true };
+  }
+  // A single long word: cut it, on one line at the least size.
+  let s = t;
+  while (s.length > 2 && `${s}…`.length * least * adv > avail) s = s.slice(0, -1);
+  return { size: least, lines: [s.length < t.length ? `${s.trimEnd()}…` : s], short: s.length < t.length };
 }
 
 /**
- * Lettering along the spine, centred on x, between y0 and y1: one line or two, as large as fits
- * the width, shortened with an ellipsis only if even the smallest size will not fit.
+ * Lettering along the spine, centred on x, between y0 and y1 (fitLettering says how): SVG <text>s.
  */
-export function lettering(text, { x, y0, y1, width, font, caps, fill, dir, max = 15, min = 6.5, weight, whole = false }) {
-  const t = caps ? text.toLocaleUpperCase() : text;
-  const avail = y1 - y0;
-  const adv = ADVANCE[font] + SPACING[font];
-  const fits = (s, size) => s.length * size * adv <= avail;
-  let size = Math.min(max, width * 0.56);
-  let lines = [t];
-  if (!fits(t, size)) {
-    const single = avail / (t.length * adv);
-    const pair = width >= 22 ? twoLines(t) : null;
-    const pairSize = pair ? Math.min(width * 0.36, avail / (Math.max(pair[0].length, pair[1].length) * adv), max) : 0;
-    if (single >= Math.max(min + 1, pairSize)) size = single;
-    else if (pair && pairSize >= min) { size = pairSize; lines = pair; }
-    else if (whole) return '';   // a name that does not fit whole is better left off
-    else {
-      size = Math.max(min, single);
-      let s = t;
-      while (s.length > 2 && !fits(`${s}…`, size)) s = s.slice(0, -1);
-      lines = [s.length < t.length ? `${s.trimEnd()}…` : s];
-    }
-  }
+export function lettering(text, { x, y0, y1, width, font, caps, fill, dir, max = 15, min = 6, weight, whole = false }) {
+  const fit = fitLettering(text, { y0, y1, width, font, caps, max, min, whole });
+  if (!fit) return '';
+  const { size, lines } = fit;
   const cy = (y0 + y1) / 2;
   const rot = dir === 'up' ? -90 : 90;
-  const gap = size * 1.08;
+  const gap = size * (lines.length > 1 ? LINE_GAP : 1.08);
   return lines.map((ln, i) => {
     // Across the spine, the lines sit side by side; the first nearest the spine's top edge as it reads.
     const off = (i - (lines.length - 1) / 2) * gap * (dir === 'up' ? 1 : -1);
@@ -95,7 +145,8 @@ export function spineSvg(book, { scale = 1, standalone = false, x = null, y = 0,
   const m = book.spine;
   const w = m.width; const h = m.height;
   const ink = INKS[m.ink];
-  const dark = m.l < 58;
+  // Gilt reads on dark cloth; on mid-tone yellows and oranges dark ink reads better.
+  const dark = m.l < 58 && !(m.h >= 28 && m.h < 72 && m.l >= 38);
   const parts = [];
   const cloth = hsl(m);
   parts.push(`<rect x="0" y="0" width="${w}" height="${h}" rx="1.6" fill="${cloth}"/>`);
@@ -115,21 +166,30 @@ export function spineSvg(book, { scale = 1, standalone = false, x = null, y = 0,
       parts.push(`<rect x="0" y="${(y - 1.8).toFixed(2)}" width="${w}" height="3.6" fill="${hsl(m, -6)}"/><rect x="0" y="${(y - 1.8).toFixed(2)}" width="${w}" height="3.6" fill="url(#sh-band)"/>`);
       if (m.style === 'labels') parts.push(rules(w, y - 3.2, GILT_DEEP, 6.4, 0.55));
     }
-    // The lettering piece: a panel of another leather between the first bands and the third.
-    const p0 = ys[0] + 3.4; const p1 = ys[2] - 3.4;
-    const panel = m.l > 45 ? 'hsl(354 48% 24%)' : accent;
+    // The lettering piece: a panel of another leather between the first bands and the third, or
+    // the fourth for a title too long for that.
+    const p0 = ys[0] + 3.4;
+    const titleIn = (end) => ({ y0: p0 + 3, y1: ys[end] - 3.4 - 3, width: w - 5, font, caps, max: 12 });
+    const long = fitLettering(title, titleIn(2)).short && !fitLettering(title, titleIn(3)).short;
+    const p1 = ys[long ? 3 : 2] - 3.4;
+    // A dark leather, for the gilt to read on: the accent if it is dark, else oxblood (navy on red).
+    const red = m.h >= 340 || m.h < 20;
+    const panel = m.l <= 45 && m.accent.l <= 30 ? accent : red ? 'hsl(222 40% 22%)' : 'hsl(354 48% 24%)';
     parts.push(`<rect x="1.6" y="${p0.toFixed(2)}" width="${(w - 3.2).toFixed(2)}" height="${(p1 - p0).toFixed(2)}" fill="${panel}"/><rect x="2.4" y="${(p0 + 0.8).toFixed(2)}" width="${(w - 4.8).toFixed(2)}" height="${(p1 - p0 - 1.6).toFixed(2)}" fill="none" stroke="${INKS.gilt}" stroke-width=".5"/>`);
     parts.push(lettering(title, { x: cx, y0: p0 + 3, y1: p1 - 3, width: w - 5, font, caps, fill: INKS.gilt, dir: m.dir, max: 12 }));
-    // Small tools in the other panels.
-    for (let i = 2; i < bands - 1; i++) parts.push(fleuron(m.ornament, cx, (ys[i] + ys[i + 1]) / 2, Math.min(w * 0.22, 4.5), GILT_DEEP));
-    if (by && h > 110) parts.push(lettering(by, { x: cx, y0: ys[3] + 3, y1: ys[4] - 3, width: w - 6, font, caps: true, fill: GILT_DEEP, dir: m.dir, max: 6.5, min: 4.5, whole: true }));
+    // The author's name in the last panel, if it fits whole; small tools in the others.
+    const name = by && h > 110 ? lettering(by, { x: cx, y0: ys[3] + 3, y1: ys[4] - 3, width: w - 6, font, caps: true, fill: GILT_DEEP, dir: m.dir, max: 6.5, min: 4.5, whole: true }) : '';
+    for (let i = long ? 3 : 2; i < bands - 1 - (name ? 1 : 0); i++) parts.push(fleuron(m.ornament, cx, (ys[i] + ys[i + 1]) / 2, Math.min(w * 0.22, 4.5), GILT_DEEP));
+    parts.push(name);
   } else if (m.style === 'gilt') {
     const g = dark ? INKS.gilt : GILT_DEEP;
+    // A title too long for the panel between the inner rules takes the fleuron's place too.
+    const titleFrom = (y0) => ({ y0, y1: h * 0.78, width: w - 3, font, caps, max: 11 });
+    const long = fitLettering(title, titleFrom(h * 0.2)).short;
     parts.push(rules(w, h * 0.055, g), rules(w, h * 0.945 - 2.2, g));
-    parts.push(fleuron(m.ornament, cx, h * 0.12, Math.min(w * 0.26, 5), g));
-    parts.push(rules(w, h * 0.17, g, 1.6, 0.45));
+    if (!long) parts.push(fleuron(m.ornament, cx, h * 0.12, Math.min(w * 0.26, 5), g), rules(w, h * 0.17, g, 1.6, 0.45));
     parts.push(rules(w, h * 0.8, g, 1.6, 0.45));
-    parts.push(lettering(title, { x: cx, y0: h * 0.2, y1: h * 0.78, width: w - 3, font, caps, fill: dark ? INKS.gilt : INKS.dark, dir: m.dir, max: 11 }));
+    parts.push(lettering(title, { ...titleFrom(long ? h * 0.09 : h * 0.2), x: cx, fill: dark ? INKS.gilt : INKS.dark, dir: m.dir }));
     if (by) parts.push(lettering(by, { x: cx, y0: h * 0.82, y1: h * 0.92, width: w - 4, font, caps: true, fill: g, dir: m.dir, max: 6.5, min: 4.5, whole: true }));
   } else if (m.style === 'cloth') {
     // A stamped vine climbing from the foot, in the style of the decorated cloth of the 1890s.

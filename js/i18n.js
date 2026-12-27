@@ -1,7 +1,8 @@
 // The page's words, in English and Italian. The books' tags and the harmonies' names are the
 // game's (game/game.toml and data/books.json carry both languages); these are the rest.
 const EN = {
-  'app.title': 'Cozy Shelves',
+  'app.title': 'Loose Order',
+  'app.other': 'Ordine sparso, in Italian: in no set order',
   'app.tag': 'A little bookshop corner. Boxes of real old books arrive; put them on the shelves in any order you like, and the shop notices what you made.',
   'title.open': 'Open the shop',
   'title.continue': 'Continue: day {day}',
@@ -136,7 +137,8 @@ const EN = {
 };
 
 const IT = {
-  'app.title': 'Scaffali',
+  'app.title': 'Ordine sparso',
+  'app.other': 'Loose Order, in inglese',
   'app.tag': 'Un angolo di libreria. Arrivano scatole di veri libri antichi: mettili sugli scaffali nell’ordine che preferisci, e la bottega si accorge di quello che hai fatto.',
   'title.open': 'Apri la bottega',
   'title.continue': 'Continua: giorno {day}',

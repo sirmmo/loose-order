@@ -1,10 +1,12 @@
 {
-  "name": "cozy-shelves",
+  "name": "loose-order",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",
-  "description": "A cozy game of putting real public-domain books in order, on the OpenCurator engine's shelf mode.",
+  "description": "Ordine sparso / Loose Order: a cozy game of putting real public-domain books in order, on the OpenCurator engine's shelf mode.",
+  "homepage": "https://ingmmo.com/loose-order/",
+  "repository": "github:sirmmo/loose-order",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "check": "node vendor/opencurator/tools/check.mjs game",

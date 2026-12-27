@@ -152,5 +152,28 @@ export const COLOURS = {
 /** Words that keep a book out: periodicals, catalogues, indexes; slurs in a title. */
 export const EXCLUDE_SHELVES = ['periodicals', 'the american missionary', 'reports & conference proceedings', 'encyclopedias/dictionaries/reference', 'how to ...', 'teaching & education', 'journal of', 'index', 'magazine', 'punch', 'notes and queries', 'gutenberg', 'reference'];
 export const EXCLUDE_SUBJECTS = ['periodicals', 'indexes', 'catalogs', 'dictionaries', 'directories', 'bibliography', 'textbooks', 'readers (primary)', 'grammar', 'tables', 'handbooks, manuals', 'pornography', 'erotic'];
-// Spelled-out slurs that some old titles carry: such a book stays out of a cozy game's shelves.
+// Spelled-out slurs that some old titles carry: such a book stays out of the game's shelves...
 export const EXCLUDE_TITLE = /\b(nigger|nigra|negro|darkey|darky|coon|jap|chinaman|squaw|redskin|injun|half-breed|clansman|white man's burden)\b/i;
+// ...except these, by and about Black American writers, whose titles use the term of their time:
+// they stay, and their card says so. The facts were checked in the Gutenberg catalog's records and
+// on Wikidata (the authors' items); `year` corrects a date Wikidata has only for a later reprint.
+export const KEPT_TITLES = {
+  // Robert T. Kerlin (Q94286340), ed., 1923, The Associated Publishers (Q104844828); Gutenberg's
+  // subjects: "American poetry -- African American authors", "African American poets -- Biography".
+  60003: {
+    note: {
+      en: 'The title uses a term of its time. The book is an anthology of poems by Black American poets, gathered in 1923 by Robert T. Kerlin.',
+      it: 'Il titolo usa un termine del suo tempo. Il libro è un’antologia di poesie di poeti afroamericani, raccolte nel 1923 da Robert T. Kerlin.',
+    },
+  },
+  // J. Saunders Redding (Q41799670: ethnic group African Americans; writer, literary scholar);
+  // Gutenberg's subjects: "African Americans -- Race identity". First published 1951 (English
+  // Wikipedia, J. Saunders Redding, Works); Wikidata has only the 1962 reprint (Q90680203).
+  61818: {
+    year: 1951,
+    note: {
+      en: 'The title uses a term of its time. The book is a personal essay on being Black in America by J. Saunders Redding, a Black American writer and scholar.',
+      it: 'Il titolo usa un termine del suo tempo. Il libro è un saggio personale sull’essere neri in America di J. Saunders Redding, scrittore e studioso afroamericano.',
+    },
+  },
+};

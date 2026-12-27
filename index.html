@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cozy Shelves</title>
-<meta name="description" content="A cozy game of putting real old books in order. Boxes of public-domain books arrive; arrange them however you like, and the shop notices what you made.">
+<title>Loose Order · Ordine sparso</title>
+<meta name="description" content="Loose Order (Ordine sparso): a cozy game of putting real old books in order. Boxes of public-domain books arrive; arrange them however you like, and the shop notices what you made.">
+<link rel="canonical" href="https://ingmmo.com/loose-order/">
+<meta property="og:title" content="Loose Order · Ordine sparso">
+<meta property="og:description" content="A cozy game of putting real old books in order: any order you choose counts.">
+<meta property="og:url" content="https://ingmmo.com/loose-order/">
 <meta name="theme-color" content="#f4ead8">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -16,7 +20,8 @@
 <main id="title" class="title-screen" hidden>
   <div class="title-card">
     <div class="title-shelf" aria-hidden="true"><span style="--c:#2f4a6e;--h:78px"></span><span style="--c:#7a2f2a;--h:92px"></span><span style="--c:#4f7a3a;--h:70px"></span><span style="--c:#c49a45;--h:86px"></span><span style="--c:#5b3d6b;--h:74px"></span><span style="--c:#b5653c;--h:88px"></span></div>
-    <h1 data-t="app.title">Cozy Shelves</h1>
+    <h1 data-t="app.title">Loose Order</h1>
+    <p class="other-name" data-t="app.other"></p>
     <p class="tagline" data-t="app.tag"></p>
     <section class="how-to">
       <h2 data-t="title.how"></h2>
@@ -30,7 +35,7 @@
 <div id="game" class="game" hidden>
   <header class="bar">
     <button id="btn-home" class="icon-btn" data-t-label="bar.home" aria-label="Shop door"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 21V10l8-6 8 6v11h-5v-6h-6v6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
-    <span class="brand" data-t="app.title">Cozy Shelves</span>
+    <span class="brand" data-t="app.title">Loose Order</span>
     <span id="day" class="day"></span>
     <span id="score-wrap" class="harmony"><span class="hl" data-t="bar.harmony">Harmony</span> <b id="score">0</b></span>
     <span class="bar-buttons">

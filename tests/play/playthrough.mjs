@@ -3,7 +3,14 @@
 // run of one author and a run of one colour (with a bookend between them), see the harmonies on
 // the shelf and in the notebook, look at a book's card, and save the photo of the library. It fails
 // on page errors, on text like "undefined", "NaN", "[object" or "{name}" on the page, on a photo
-// that did not download, and on harmonies that did not form. Screenshots go to shots/.
+// that did not download, on harmonies that did not form, on the game's name (Loose Order, Ordine
+// sparso) missing from the title screen, the page's title or the photo's caption, and on the book
+// in the first box whose title uses an old term (On Being Negro in America) showing its whole
+// title and the note about it on its card. Screenshots go to shots/.
+//
+// URL may carry a base path, as the site has (https://ingmmo.com/loose-order/): serve an assembled
+// site (tools/assemble.sh) from a folder holding it as loose-order/ and pass
+// URL=http://127.0.0.1:8841/loose-order/.
 //
 //   python3 -m http.server 8841 --bind 127.0.0.1 &      (in the game's folder)
 //   docker run --rm --network host -v $PWD:/w -w /w mcr.microsoft.com/playwright:v1.49.1-noble \
@@ -13,7 +20,11 @@ import { mkdirSync, statSync } from 'node:fs';
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const URL = process.env.URL || 'http://127.0.0.1:8841/';
 const OUT = process.env.OUT || 'shots';
-const SEED = process.env.SEED || 'nook-1005';
+// nook-1653's first box holds an author's pair, a colour's trio and On Being Negro in America.
+const SEED = process.env.SEED || 'nook-1653';
+const NOTED = 'pg61818';
+const NAMES = { en: 'Loose Order', it: 'Ordine sparso' };
+const NOTES = { en: /^The title uses a term of its time\. The book is a personal essay on being Black in America by J\. Saunders Redding/, it: /^Il titolo usa un termine del suo tempo\. Il libro è un saggio personale sull’essere neri in America di J\. Saunders Redding/ };
 mkdirSync(OUT, { recursive: true });
 const failures = [];
 const fail = (m) => { failures.push(m); console.log(`  FAIL ${m}`); };
@@ -87,7 +98,7 @@ async function tapTo(page, selector, to) {
 async function run(name, { viewport, touch, lang }) {
   console.log(`${name}`);
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: touch ? 2 : 1, hasTouch: touch, isMobile: touch, acceptDownloads: true });
-  await ctx.addInitScript((l) => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('cozy-shelves.settings', JSON.stringify({ lang: l })); sessionStorage.setItem('init', '1'); } }, lang);
+  await ctx.addInitScript((l) => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('loose-order.settings', JSON.stringify({ lang: l })); sessionStorage.setItem('init', '1'); } }, lang);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`${name}: page error ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) fail(`${name}: console ${m.text()}`); });
@@ -96,6 +107,10 @@ async function run(name, { viewport, touch, lang }) {
   await page.waitForFunction(() => window.__shelves?.ready, null, { timeout: 30000 });
   await page.screenshot({ path: `${OUT}/${name}-1-title.png`, fullPage: !touch });
   await badText(page, `${name} title`);
+  const h1 = (await page.textContent('#title h1')).trim(); const title = await page.title();
+  if (h1 !== NAMES[lang] || title !== NAMES[lang]) fail(`${name}: the name on the title screen is "${h1}", the page's title "${title}"`);
+  const other = (await page.textContent('#title .other-name')).trim();
+  if (!other.includes(NAMES[lang === 'en' ? 'it' : 'en'])) fail(`${name}: the other name is "${other}"`);
 
   // A new shop on a known seed.
   await page.fill('#new-seed', SEED);
@@ -134,6 +149,25 @@ async function run(name, { viewport, touch, lang }) {
   await page.screenshot({ path: `${OUT}/${name}-5-harmonies.png` });
   await badText(page, `${name} harmonies`);
 
+  // The book whose title uses an old term: its whole title on the spine, and its card with the note.
+  const noted = `.book[data-id="${NOTED}"]`;
+  if (!(await page.locator(noted).count())) fail(`${name}: ${NOTED} is not in the first box (seed ${SEED})`);
+  else {
+    const spineText = (await page.locator(`${noted} svg text`).allTextContents()).join(' ');
+    if (spineText.toUpperCase() !== 'ON BEING NEGRO IN AMERICA' && !spineText.toUpperCase().startsWith('ON BEING NEGRO IN AMERICA')) fail(`${name}: the spine says "${spineText}"`);
+    await page.locator(noted).first().scrollIntoViewIfNeeded();
+    if (touch) { await page.locator(noted).first().tap(); await page.waitForSelector('.held-strip'); await page.locator('.held-strip [data-act="about"]').tap(); } else await page.locator(noted).first().hover();
+    await page.waitForSelector('#card:not([hidden])');
+    const h3 = (await page.textContent('#card h3')).trim();
+    const note = ((await page.locator('#card .context').textContent().catch(() => '')) || '').trim();
+    if (h3 !== 'On Being Negro in America') fail(`${name}: the card's title is "${h3}"`);
+    if (!NOTES[lang].test(note)) fail(`${name}: the card's note is "${note}"`); else console.log(`  note: ${note.slice(0, 60)}…`);
+    if (!(await page.textContent('#card .by')).includes('J. Saunders Redding')) fail(`${name}: the card's author`);
+    await page.screenshot({ path: `${OUT}/${name}-6b-noted-card.png` });
+    if (touch) { await page.locator('#card .x').tap(); await page.locator('.held-strip [data-act="putdown"]').tap(); } else await page.mouse.move(5, 5);
+    await page.waitForTimeout(200);
+  }
+
   // A book's card: hover on the desktop, a tap on the phone.
   const onBook = `.shelf[data-row="0"] .book[data-id="${pair[0]}"]`;
   if (touch) {
@@ -171,6 +205,8 @@ async function run(name, { viewport, touch, lang }) {
   await page.waitForSelector('#dlg-day .photo-frame img', { timeout: 20000 });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/${name}-8-photo.png` });
+  const caption = await page.evaluate(() => window.__shelves.caption());
+  if (!caption.startsWith(`${NAMES[lang]} · `)) fail(`${name}: the photo's caption is "${caption}"`);
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#save-photo').click()]);
   const file = `${OUT}/${name}-library.png`;
   await download.saveAs(file);
@@ -183,7 +219,8 @@ async function run(name, { viewport, touch, lang }) {
   // The share link opens the same library in a fresh page.
   const before = await page.evaluate(() => [window.__shelves.engine.fingerprint(window.__shelves.st), window.__shelves.engine.score(window.__shelves.st).total]);
   const p2 = await ctx.newPage();
-  await p2.goto(link.replace(/^https?:\/\/[^/]+\//, URL));
+  if (!link.startsWith(URL)) fail(`${name}: the share link ${link} is not under ${URL}`);
+  await p2.goto(link.replace(/^.*#lib=/, `${URL}#lib=`));
   await p2.waitForSelector('#dlg-load[open]');
   await p2.click('#load-go');
   await p2.waitForSelector('#game:not([hidden])');

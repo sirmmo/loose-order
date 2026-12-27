@@ -38,9 +38,29 @@ Wikidata is queried in batches of a few hundred items through its SPARQL service
    other), has an author and a year of first publication before 1966 (a date from the digital age is
    the ebook's, not the book's; one long after the author's death is a later edition's), and no slur
    in its title (a cozy shelf is no place for one; the books left out this way are listed by the
-   builder).
+   builder), with two exceptions, below.
 5. **Chosen**: the best known first (downloads and Wikidata sitelinks), one ebook per work and
-   language, at most twelve per author, about 2,400 in all, and every Italian book that qualifies.
+   language, at most twelve per author, about 2,400 in all, and every Italian book that qualifies,
+   and the two books below.
+
+## Two titles kept with a note
+
+Two books by and about Black American writers use, in their titles, the term of their time for
+Black Americans, which the title filter catches. They are on the shelves (`KEPT_TITLES` in
+`tools/books/vocab.mjs`), and each carries a `note` in English and Italian that its card shows:
+
+| Book | The note (English / Italian) | Checked in |
+|---|---|---|
+| *Negro Poets and Their Poems*, ebook 60003, [Q105773119](https://www.wikidata.org/wiki/Q105773119) | The title uses a term of its time. The book is an anthology of poems by Black American poets, gathered in 1923 by Robert T. Kerlin. / Il titolo usa un termine del suo tempo. Il libro è un’antologia di poesie di poeti afroamericani, raccolte nel 1923 da Robert T. Kerlin. | Gutenberg's record (author Kerlin, Robert Thomas; subjects "American poetry -- African American authors", "African American poets -- Biography"); Wikidata: a poetry anthology first published 1923, edited by Robert T. Kerlin ([Q94286340](https://www.wikidata.org/wiki/Q94286340), American educator, minister and civil rights activist), published by The Associated Publishers |
+| *On Being Negro in America*, ebook 61818, [Q90680203](https://www.wikidata.org/wiki/Q90680203) | The title uses a term of its time. The book is a personal essay on being Black in America by J. Saunders Redding, a Black American writer and scholar. / Il titolo usa un termine del suo tempo. Il libro è un saggio personale sull’essere neri in America di J. Saunders Redding, scrittore e studioso afroamericano. | Gutenberg's record (author Redding, J. Saunders; subjects "African Americans -- Race identity", "United States -- Race relations"); Wikidata: author J. Saunders Redding ([Q41799670](https://www.wikidata.org/wiki/Q41799670), American writer and educator, ethnic group African Americans) |
+
+The notes name Kerlin as the anthology's compiler, not as a Black writer: the sources checked do not
+say so. Wikidata has only the 1962 reprint of Redding's essay; its year here is 1951, the first
+edition's (English Wikipedia, *J. Saunders Redding*, Works), set in `KEPT_TITLES`.
+
+The other six titles the filter catches stay out, as before: *The Nigger of the "Narcissus"*, *The
+Leopard's Spots*, *The Clansman*, *Chin-Chin*, *E. K. Means* and *The Negro* (W. E. B. Du Bois,
+1915).
 
 ## The tags
 
@@ -68,18 +88,18 @@ German, Spanish or Dutch): `title`, `surname`; and `year`, `height`, `width`.
 
 Built 27 December 2026 (also in `counts` in `data/books.json`):
 
-- **2,470 books** from 3,671 candidates; 1,774 linked by Wikidata itself, 693 matched by title and
-  author, 3 linked by hand; 1,216 authors.
+- **2,471 books** from 3,673 candidates; 1,776 linked by Wikidata itself, 692 matched by title and
+  author, 3 linked by hand; 1,218 authors.
 - Languages: English 2,059, French 107, German 99, **Italian 97**, Spanish 50, Finnish 12,
   Portuguese 12, Dutch 8, Esperanto 7, Danish 6, others 13; 99 from Italy (in Italian or in translation).
-- Forms: novels 1,329, non-fiction 551, short stories 276, poetry 172, plays 142.
-- Kinds: history 615, adventures 331, love 310, faith & philosophy 309, science fiction 278,
+- Forms: novels 1,328, non-fiction 552, short stories 276, poetry 173, plays 142.
+- Kinds: history 616, adventures 331, love 310, faith & philosophy 309, science fiction 278,
   children’s 275, fairy tales & fantasy 252 … the Wild West 39; 351 books have no kind but their form.
 - 33 countries (56 books without one), 46 series, 8 centuries.
 - Left out: 1,237 without a year of first publication (or with only an ebook's date), 384
   periodicals, indexes and the like, 25 not in the public domain in the USA, 23 without an author,
-  19 in other scripts, 13 audio, 8 for a slur in the title (listed by the builder: among them two
-  books by or about Black writers whose titles use an old word; the user may want them back).
-- Spines: blue 519, brown 428, red 413, orange 280, green 268, pink 164, purple 120, yellow 100,
-  grey 82, cream 53, black 43; bindings: decorated cloth 945, modern cloth 603, Victorian gilt 522,
+  19 in other scripts, 13 audio, 6 for a slur in the title (listed by the builder); 2 kept with a
+  note (above).
+- Spines: blue 519, brown 428, red 413, orange 281, green 268, pink 164, purple 120, yellow 100,
+  grey 82, cream 53, black 43; bindings: decorated cloth 944, modern cloth 605, Victorian gilt 522,
   lettering pieces 164, calf 236.

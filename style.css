@@ -1,4 +1,4 @@
-/* Cozy Shelves: a warm room, a wooden bookcase, paper and ink. Fonts in fonts/ (OFL). */
+/* Ordine sparso / Loose Order: a warm room, a wooden bookcase, paper and ink. Fonts in fonts/ (OFL). */
 @font-face { font-family: 'IM Fell English'; src: url(fonts/im-fell-english.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'IM Fell English'; src: url(fonts/im-fell-english-italic.woff2) format('woff2'); font-style: italic; font-display: swap; }
 @font-face { font-family: 'Bodoni Moda'; src: url(fonts/bodoni-moda.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
@@ -61,6 +61,7 @@ a { color: var(--sky); }
 .title-shelf span { width: 24px; height: var(--h); background: var(--c); border-radius: 2px 2px 0 0; box-shadow: inset 3px 0 0 rgba(255, 255, 255, .12), inset -3px 0 0 rgba(0, 0, 0, .2); }
 .title-shelf span:nth-child(4) { transform: rotate(7deg); transform-origin: bottom left; margin-left: 4px; }
 .title-card h1 { font: 3rem/1.05 var(--display); margin: .2em 0 .15em; }
+.other-name { font: italic 1rem var(--body); color: var(--ink-soft); margin: -.2em 0 .7em; }
 .tagline { font-size: 1.08rem; margin: 0 0 1em; }
 .how-to { text-align: left; background: var(--paper); border-radius: 12px; padding: 10px 16px; margin: 0 0 18px; }
 .how-to h2 { font: 1.5rem var(--hand); margin: .1em 0; }
@@ -182,6 +183,7 @@ body.no-sparkle .spark, body.no-sparkle .book.glow { animation: none; }
 .card h3 { font: 1.15rem/1.2 var(--display); margin: 0 28px 4px 0; }
 .card .sub { margin: -2px 0 4px; font-size: .85rem; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card .alt { font-style: italic; margin: 0 0 4px; font-size: .9rem; }
+.card .context { margin: 2px 0 6px; padding: 4px 8px; font-size: .85rem; line-height: 1.35; background: var(--paper-3); border-left: 3px solid var(--gilt); border-radius: 0 6px 6px 0; }
 .card .by { margin: 0 0 6px; font-size: .92rem; color: var(--ink-soft); }
 .chips { margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { font-size: .78rem; padding: 1px 8px; border-radius: 999px; background: var(--paper-3); }
@@ -225,8 +227,10 @@ body.no-sparkle .spark, body.no-sparkle .book.glow { animation: none; }
   .tray h2 { font-size: 1.2rem; margin: 0; grid-column: 1 / -1; }
   .tray .stock-row { min-height: 0; }
   .tray .note { font-size: .78rem; margin: 0; grid-column: 1 / -1; }
-  .toasts { top: auto; bottom: calc(var(--box-h, 200px) + 10px); left: 50%; transform: translateX(-50%); width: auto; max-width: calc(100vw - 24px); }
-  .toast { font-size: .82rem; padding: 5px 12px; border-radius: 999px; }
+  /* On a phone the toast sits over the top bar for its few seconds (a tap puts it away), never
+     over the box, the tray or their hints at the bottom. */
+  .toasts { top: calc(4px + env(safe-area-inset-top)); bottom: auto; left: 50%; transform: translateX(-50%); width: calc(100vw - 16px); max-width: 520px; z-index: 90; }
+  .toast { font-size: .85rem; padding: 8px 14px; border-radius: 12px; pointer-events: auto; text-align: center; }
   .guide { margin: 0 var(--gutter); font-size: .95rem; }
   .card { left: 12px; right: 12px; width: auto; top: 58px; bottom: auto; }
 }

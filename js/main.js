@@ -13,8 +13,8 @@ import { photoPng } from './photo.js';
 import { tap as tapSound, chime, bell, setSound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
-const SAVE = 'cozy-shelves.save';
-const SETTINGS = 'cozy-shelves.settings';
+const SAVE = 'loose-order.save';
+const SETTINGS = 'loose-order.settings';
 const DEFAULTS = { lang: null, sound: true, sparkle: true, names: true, score: true, hints: true, guide: true };
 const touchy = matchMedia('(hover: none), (pointer: coarse)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -512,7 +512,7 @@ function showCard(id, pinned = false, near = null) {
   const alt = L() === 'it' && w.title_it ? t('card.italian', { title: w.title_it }) : w.title_en && L() === 'en' ? t('card.original', { title: w.title_en }) : '';
   c.innerHTML = `<button class="x" data-act="close-card" aria-label="${esc(t('card.close'))}">×</button>
 <div class="card-body"><div class="card-spine" style="--w:${w.spine.width};--h:${w.spine.height}">${spineHtml(id)}</div><div>
-<h3>${esc(w.title)}</h3>${w.full && w.full !== w.title ? `<p class="sub">${esc(w.full.slice(w.title.length).replace(/^[\s;:,.—–-]+/, ''))}</p>` : ''}${alt ? `<p class="alt">${esc(alt)}</p>` : ''}
+<h3>${esc(w.title)}</h3>${w.full && w.full !== w.title ? `<p class="sub">${esc(w.full.slice(w.title.length).replace(/^[\s;:,.—–-]+/, ''))}</p>` : ''}${alt ? `<p class="alt">${esc(alt)}</p>` : ''}${w.note ? `<p class="context">${esc(text(w.note))}</p>` : ''}
 <p class="by">${esc(t('card.by', { author: w.author }))} · ${esc(t('card.year', { year: w.year < 0 ? `${-w.year} ${L() === 'it' ? 'a.C.' : 'BC'}` : w.year }))}</p>
 <p class="chips">${chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</p>
 <dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -552,6 +552,7 @@ function toast(msg, kind = '') {
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
   el.textContent = msg;
+  el.addEventListener('click', () => el.remove());
   box.replaceChildren(el);
   setTimeout(() => el.classList.add('out'), 3800);
   setTimeout(() => el.remove(), 4400);
@@ -561,9 +562,11 @@ function toast(msg, kind = '') {
 
 function shareLink() { return `${location.origin}${location.pathname}#lib=${encode(engine.save(st))}`; }
 
+const photoCaption = () => t('photo.caption', { title: t('app.title'), day: st.day, harmony: ui.score?.total ?? 0 });
+
 async function photoBlob() {
   const rows = st.rows.slice(0, st.open).map((row) => row.map((s) => (isDeco(s) ? { deco: s.slice(1), width: W.decorationById.get(s.slice(1)).width } : { book: bookOf(s) })));
-  const caption = t('photo.caption', { title: t('app.title'), day: st.day, harmony: ui.score?.total ?? 0 });
+  const caption = photoCaption();
   return photoPng(rows, { width: W.shelf.width, caption, base: location.href });
 }
 
@@ -572,7 +575,7 @@ async function openDay() {
   const next = st.deck.length && st.box.length < W.box.limit;
   d.innerHTML = `<form method="dialog"><h2>${esc(t('day.title', { day: st.day }))}</h2>
 <div class="photo-frame"><p class="note">${esc(t('day.making'))}</p></div>
-<p><a class="btn primary" id="save-photo" download="library-day-${st.day}.png" href="#" aria-disabled="true">${esc(t('day.save'))}</a></p>
+<p><a class="btn primary" id="save-photo" download="loose-order-day-${st.day}.png" href="#" aria-disabled="true">${esc(t('day.save'))}</a></p>
 <h3>${esc(t('day.code'))}</h3><p class="note">${esc(t('day.code.hint'))}</p>
 <p class="share"><input id="share-link" readonly value="${esc(shareLink())}" aria-label="${esc(t('day.code'))}"><button type="button" class="btn" id="copy-link">${esc(t('day.copy'))}</button></p>
 <p class="dlg-actions"><button class="btn" value="close">${esc(t('day.close'))}</button>${next ? `<button class="btn primary" value="next">${esc(t('day.next', { day: st.day + 1 }))}</button>` : ''}</p></form>`;
@@ -735,7 +738,7 @@ async function main() {
   // For the play-through tests: the engine, the state, and moves by command.
   window.__shelves = {
     engine, get st() { return st; }, act, render, setLang: (l) => { settings.lang = l; applySettings(); words(); render(); },
-    photo: async () => { const b = await photoBlob(); ui.lastPhoto = b; return b.size; }, harmonyName, share: () => shareLink(), ready: true,
+    photo: async () => { const b = await photoBlob(); ui.lastPhoto = b; return b.size; }, harmonyName, share: () => shareLink(), caption: () => photoCaption(), ready: true,
   };
 }
 main().catch((e) => { $('loading').textContent = `The shop would not open: ${e.message}`; console.error(e); });

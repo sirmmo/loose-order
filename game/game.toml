@@ -5,9 +5,9 @@
 # heights in order; colours fading one into the next; mirrors and stripes. Every number is in
 # params.toml. Texts are English and Italian.
 [game]
-id = "cozy-shelves"
+id = "loose-order"
 mode = "shelf"
-name = { en = "Cozy Shelves", it = "Scaffali" }
+name = { en = "Loose Order", it = "Ordine sparso" }
 version = "0.1"
 
 [works]

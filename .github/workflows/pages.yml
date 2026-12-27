@@ -1,0 +1,81 @@
+# Tests Ordine sparso / Loose Order, then assembles the site (https://ingmmo.com/loose-order/,
+# GitHub Pages for sirmmo/loose-order under the user's custom domain, base path /loose-order/) and
+# deploys it to GitHub Pages.
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The books, the game folder on the vendored OpenCurator, the scorer on real books, replays and
+      # share codes, the spines' lettering, the static site and its relative paths.
+      - run: npm test
+      # The game folder loads and checks.
+      - run: npm run check
+
+  # The play-through in a real browser (desktop and phone, English and Italian) on the assembled
+  # site, served under the same base path as on Pages.
+  play:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.49.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Play through the assembled site at /loose-order/
+        run: |
+          sh tools/assemble.sh _site
+          npm i --no-save playwright@1.49.1 >/dev/null
+          node tests/play/serve.mjs _site 8841 /loose-order/ &
+          sleep 1
+          URL=http://127.0.0.1:8841/loose-order/ OUT=play-shots node tests/play/playthrough.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-shots
+          path: play-shots
+          if-no-files-found: ignore
+
+  # Built and deployed in two jobs (as Wunderkammer's): in one, deploy-pages sometimes looked for
+  # the uploaded site too soon and failed with "No artifacts named github-pages".
+  build:
+    needs: [test, play]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          sh tools/assemble.sh _site
+          grep -q '<link rel="canonical" href="https://ingmmo.com/loose-order/">' _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
